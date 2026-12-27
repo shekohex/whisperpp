@@ -16,12 +16,13 @@
   </a>
 </p>
 
-An Android keyboard that turns speech into text in any app, using the cloud speech-to-text provider you choose. Audio is only ever sent to that provider; there are no on-device models.
+An Android keyboard that turns speech into text in any app, either on the phone or with the cloud speech-to-text provider you choose. In on-device mode nothing is uploaded; in cloud modes audio is only ever sent to your provider.
 
 ## Features
 
 - **Telegram-style recording**: hold to talk, slide left to cancel, slide up to lock hands-free, or tap to start (configurable). A live waveform follows your voice.
 - **Pauses your music** while recording and resumes it afterwards (can be turned off).
+- **On-device transcription**: live text while you speak, with no account and no network once a language is downloaded. See [On-device transcription](#on-device-transcription).
 - **Providers**: OpenAI and any OpenAI-compatible API (Groq, self-hosted Whisper ASR webservice, NVIDIA NIM, ...), plus Google Gemini and the cloud speech providers Deepgram, ElevenLabs, Mistral (Voxtral), Soniox, Speechmatics, AssemblyAI, xAI and Cartesia. Add a key, tap **Test connection**, and pull the model list straight from the provider.
 - **Realtime transcription**: partial text appears while you speak (OpenAI Realtime, Deepgram, ElevenLabs, Mistral, Soniox, Speechmatics, AssemblyAI, xAI, Cartesia), with an automatic fall back to normal transcription where the provider offers it (Deepgram, ElevenLabs, Mistral and the OpenAI-compatible providers). Soniox, Speechmatics, AssemblyAI, xAI and Cartesia are realtime only.
 - **Enhancement**: clean up, punctuate and rewrite the transcript with an LLM (OpenAI-compatible or Gemini). If enhancement fails you still get your raw text.
@@ -35,12 +36,23 @@ An Android keyboard that turns speech into text in any app, using the cloud spee
 
 1. Download the latest APK from the [Releases](https://github.com/shekohex/whisperpp/releases) page (a [nightly build](https://github.com/shekohex/whisperpp/releases/tag/nightly) is published for every push to `main`).
 2. Install the APK (allow "Install from unknown sources").
-3. Open **Whisper++**. The first-run guide walks you through enabling the keyboard, selecting it, granting the microphone permission and adding a provider.
+3. Open **Whisper++**. The first-run guide walks you through enabling the keyboard, selecting it, granting the microphone permission, and choosing on-device transcription or adding a provider.
 4. In any text field, switch to Whisper++ and press the mic.
 
 The microphone permission is requested only when you ask for it, either in the first-run guide or the first time you press the mic on the keyboard.
 
 ## Configuration
+
+### On-device transcription
+Open **More → On-device transcription**, download a language and dictate. It also appears as the **On-device** mode, so you can assign it to particular apps.
+
+- **Phones**: 64-bit ARM (`arm64-v8a`) on Android 7.0 or newer. Other builds install and work with cloud providers, and say that on-device transcription is unavailable.
+- **Models**: [TinyASR](https://huggingface.co/TelegramMessenger/TinyASR), downloaded from Hugging Face at a pinned revision and checked by size and SHA-256. Downloads resume, ask before using mobile data, and are left out of Android backup and settings export.
+- **Ready when the keyboard opens**: the model is loaded when the keyboard shows and stays in memory until Android needs it back. A loaded model never uses the microphone.
+- **Languages**: one language per recording, chosen by you or by Auto-Detect. English words inside Arabic speech are written in Arabic letters.
+- **Privacy**: audio is transcribed on the phone. Enhancement uses a cloud model, so it is off unless you turn it on for an on-device mode. Command mode is unavailable in on-device modes, and a failed on-device transcription is never retried in the cloud.
+
+The speech engine is built from source with [`android/native/asr/build.sh`](android/native/asr/build.sh); the built library is committed, so a normal build needs no Rust toolchain or NDK.
 
 ### OpenAI
 - **Endpoint**: `https://api.openai.com/v1/audio/transcriptions`
