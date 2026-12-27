@@ -1,12 +1,14 @@
 package com.github.shekohex.whisperpp.ime
 
 import androidx.datastore.preferences.core.Preferences
+import com.github.shekohex.whisperpp.asr.SpeechError
 import com.github.shekohex.whisperpp.core.text.Vocabulary
 import com.github.shekohex.whisperpp.data.PreferenceKeys.ADD_TRAILING_SPACE
 import com.github.shekohex.whisperpp.data.PreferenceKeys.POSTPROCESSING
 import com.github.shekohex.whisperpp.data.PreferenceKeys.PROMPT
 import com.github.shekohex.whisperpp.data.PreferenceKeys.REALTIME_STT_ENABLED
 import com.github.shekohex.whisperpp.data.PreferenceKeys.USE_CONTEXT
+import com.github.shekohex.whisperpp.data.ProviderType
 import com.github.shekohex.whisperpp.data.RuntimeChannel
 import com.github.shekohex.whisperpp.data.RuntimeConfigLoader
 import com.github.shekohex.whisperpp.data.ServiceProvider
@@ -39,6 +41,10 @@ class DictationStartPlanner(private val deps: Deps) {
         val onSetupRequired: () -> Unit,
         val onNotice: (String) -> Unit,
         val onStreamingUnsupported: () -> Unit,
+        /** Why an on-device take in [String] can't start; null when it can. */
+        val onDeviceBlocker: (String) -> SpeechError? = { null },
+        /** Tells the user, and leads to the downloads screen when that is what is missing. */
+        val onDeviceSetup: (SpeechError) -> Unit = {},
         /** User-facing (localized) summary of resolver warnings for one channel. */
         val describeWarnings: (List<RuntimeWarning>, RuntimeChannel) -> String = { warnings, channel ->
             warnings.toNoticeText(channel)
@@ -86,6 +92,12 @@ class DictationStartPlanner(private val deps: Deps) {
             return StartDecision.Abort
         }
         if (selection.warnings.isNotBlank()) deps.onNotice(selection.warnings)
+        if (selection.provider.type == ProviderType.ON_DEVICE) {
+            deps.onDeviceBlocker(selection.mode.languageCode)?.let {
+                deps.onDeviceSetup(it)
+                return StartDecision.Abort
+            }
+        }
         if (!deps.checkMicPermission()) return StartDecision.PermissionRequired
 
         // Unsupported provider/model combinations never reach the network (G-04).

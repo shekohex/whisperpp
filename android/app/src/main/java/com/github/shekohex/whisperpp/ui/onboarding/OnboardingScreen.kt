@@ -40,6 +40,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.github.shekohex.whisperpp.R
+import com.github.shekohex.whisperpp.asr.TinyAsr
 import com.github.shekohex.whisperpp.core.permissions.KeyboardSetup
 import com.github.shekohex.whisperpp.ui.components.RefreshOnResume
 import com.github.shekohex.whisperpp.ui.components.contentWidthLimit
@@ -150,6 +151,7 @@ private fun OnboardingPageContent(
                 onNavigate(if (state.hasProviders) Destination.ProviderSelections else Destination.ProviderEdit())
             },
             onLater = onFinish,
+            onOnDevice = if (TinyAsr.available) ({ onNavigate(Destination.OnDevice) }) else null,
         )
     }
 }

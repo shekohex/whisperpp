@@ -8,10 +8,16 @@ import androidx.datastore.preferences.core.edit
 import com.github.shekohex.whisperpp.R
 import com.github.shekohex.whisperpp.analytics.AnalyticsRepository
 import com.github.shekohex.whisperpp.analytics.analyticsDataStore
+import com.github.shekohex.whisperpp.asr.SpeechEngine
+import com.github.shekohex.whisperpp.asr.SpeechModels
+import com.github.shekohex.whisperpp.asr.SpeechSettings
 import com.github.shekohex.whisperpp.core.network.HttpClientFactory
 import com.github.shekohex.whisperpp.core.network.RedactingLoggingInterceptor
 import com.github.shekohex.whisperpp.core.permissions.AndroidSetupSystemChecks
 import com.github.shekohex.whisperpp.data.BackupStatusStore
+import com.github.shekohex.whisperpp.data.OnDevice
+import com.github.shekohex.whisperpp.data.PreferenceKeys
+import com.github.shekohex.whisperpp.data.ServiceProvider
 import com.github.shekohex.whisperpp.data.SettingsRepository
 import com.github.shekohex.whisperpp.data.autolearn.AutoLearnDictionaryEditor
 import com.github.shekohex.whisperpp.data.autolearn.AutoLearnModelResolver
@@ -37,6 +43,7 @@ import com.github.shekohex.whisperpp.domain.providers.ProviderFactory
 import com.github.shekohex.whisperpp.ime.AutoLearnObserver
 import com.github.shekohex.whisperpp.privacy.SecretsStore
 import com.github.shekohex.whisperpp.privacy.SendPolicyRepository
+import com.github.shekohex.whisperpp.providers.ondevice.OnDeviceTranscription
 import com.github.shekohex.whisperpp.updater.UpdateInstaller
 import com.github.shekohex.whisperpp.updater.UpdateRepository
 import com.google.gson.Gson
@@ -45,6 +52,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -53,6 +61,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
 import java.io.File
@@ -80,15 +89,50 @@ class AppContainer(context: Context) {
     val dictionaryRepository: DictionaryRepository by lazy { DictionaryRepository(settingsDataStore) }
     val modesRepository: ModesRepository by lazy { ModesRepository(settingsDataStore) }
 
+    // On-device dictation: the downloaded model files and the engine that keeps one of them loaded.
+    val speechModels: SpeechModels by lazy { SpeechModels(appContext, appScope) }
+    val speechEngine: SpeechEngine by lazy {
+        SpeechEngine(
+            context = appContext,
+            models = speechModels,
+            settings = {
+                runBlocking { settingsDataStore.data.first() }.let { prefs ->
+                    SpeechSettings(
+                        language = prefs[PreferenceKeys.ON_DEVICE_LANGUAGE],
+                        paragraphs = prefs[PreferenceKeys.ON_DEVICE_PARAGRAPHS] ?: true,
+                        lastSpoken = prefs[PreferenceKeys.ON_DEVICE_LAST_SPOKEN],
+                    )
+                }
+            },
+            rememberSpoken = { language ->
+                appScope.launch {
+                    settingsDataStore.edit { prefs ->
+                        if (prefs[PreferenceKeys.ON_DEVICE_LAST_SPOKEN] != language) {
+                            prefs[PreferenceKeys.ON_DEVICE_LAST_SPOKEN] = language
+                        }
+                    }
+                }
+            },
+        )
+    }
+
+    /** The built-in on-device provider with its label in the current language. */
+    fun onDeviceProvider(): ServiceProvider = OnDevice.provider(appContext.getString(R.string.on_device_provider_name))
+
+    /** The configured providers plus the built-in one, for everything that picks a transcription provider. */
+    val dictationProviders: Flow<List<ServiceProvider>>
+        get() = settingsRepository.providers.map { it + onDeviceProvider() }
+
     /** One-way legacy → modes migration; the Modes UI previews it and asks for a backup first. */
     val legacyModesMigration: LegacyModesMigration by lazy { LegacyModesMigration(settingsDataStore) }
     val backupStatusStore: BackupStatusStore = BackupStatusStore()
     val setupStatusChecker: SetupStatusChecker by lazy {
         SetupStatusChecker(
             systemChecks = AndroidSetupSystemChecks(appContext),
-            providers = settingsRepository.providers,
+            providers = dictationProviders,
             preferences = settingsDataStore.data,
             hasCredential = { id -> !secretsStore.getProviderApiKey(id).isNullOrBlank() },
+            isOnDeviceReady = { speechEngine.blocker(null) == null },
         )
     }
 
@@ -116,7 +160,13 @@ class AppContainer(context: Context) {
     val httpLoggingInterceptor: RedactingLoggingInterceptor = RedactingLoggingInterceptor()
     val okHttpClient: OkHttpClient by lazy { HttpClientFactory.createOkHttpClient(httpLoggingInterceptor) }
     val updaterHttpClient: HttpClient by lazy { HttpClientFactory.createKtorClient(okHttpClient) }
-    val providerFactory: ProviderFactory by lazy { ProviderFactory(okHttpClient, secretsStore::getProviderApiKey) }
+    val providerFactory: ProviderFactory by lazy {
+        ProviderFactory(
+            client = okHttpClient,
+            onDevice = { provider, model -> OnDeviceTranscription(speechEngine, provider, model.capabilities) },
+            apiKeyFor = secretsStore::getProviderApiKey,
+        )
+    }
 
     /** Process-lifetime scope for app-level background work (never cancelled). */
     val appScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)

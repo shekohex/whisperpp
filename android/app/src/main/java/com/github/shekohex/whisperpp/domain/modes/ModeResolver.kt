@@ -1,5 +1,6 @@
 package com.github.shekohex.whisperpp.domain.modes
 
+import com.github.shekohex.whisperpp.asr.SpeechError
 import com.github.shekohex.whisperpp.data.AppPromptMapping
 import com.github.shekohex.whisperpp.data.AppendMode
 import com.github.shekohex.whisperpp.data.LanguageProfile
@@ -7,6 +8,7 @@ import com.github.shekohex.whisperpp.data.ModelConfig
 import com.github.shekohex.whisperpp.data.PromptProfile
 import com.github.shekohex.whisperpp.data.ProviderAuthMode
 import com.github.shekohex.whisperpp.data.ProviderModelOverride
+import com.github.shekohex.whisperpp.data.ProviderType
 import com.github.shekohex.whisperpp.data.RuntimeChannel
 import com.github.shekohex.whisperpp.data.RuntimeSelectionResolver
 import com.github.shekohex.whisperpp.data.ServiceProvider
@@ -40,6 +42,7 @@ object ModeResolver {
         val globalFormatParagraphs: Boolean = false,
         val globalAutoSend: Boolean = false,
         val hasCredential: (providerId: String) -> Boolean = { true },
+        val onDeviceBlocker: (language: String?) -> SpeechError? = { null },
     )
 
     const val AUTO = "auto"
@@ -91,7 +94,11 @@ object ModeResolver {
             basePrompt = input.basePrompt,
             profiles = input.profiles,
         )
-        val enhancementEnabled = mode.enhancementEnabled ?: input.globalEnhancementEnabled
+        val enhancementEnabled = enhancementFor(
+            mode,
+            input.providers.firstOrNull { it.id == runtime.sttProviderId },
+            input.globalEnhancementEnabled,
+        )
         return ModeResolution(
             mode = mode,
             source = source,
@@ -111,9 +118,17 @@ object ModeResolver {
                 globalText = input.globalText,
                 enhancementEnabled = enhancementEnabled,
                 hasCredential = input.hasCredential,
+                onDeviceBlocker = input.onDeviceBlocker,
             ),
         )
     }
+
+    /**
+     * The mode's own switch, else the global one. Enhancement sends text to a cloud model, so with on-device
+     * transcription only the mode's own switch turns it on.
+     */
+    fun enhancementFor(mode: Mode, sttProvider: ServiceProvider?, global: Boolean): Boolean =
+        mode.enhancementEnabled ?: (global && sttProvider?.type != ProviderType.ON_DEVICE)
 
     /**
      * First missing reference of [mode]: its STT selection (or the global one), its enhancement selection
@@ -127,9 +142,21 @@ object ModeResolver {
         globalText: Mode.Selection?,
         enhancementEnabled: Boolean,
         hasCredential: (providerId: String) -> Boolean,
+        onDeviceBlocker: (language: String?) -> SpeechError? = { null },
     ): ModeAvailability {
-        check(RuntimeChannel.STT, merge(mode.sttSelection, globalStt), providers, hasCredential) { it.capabilities.stt }
+        val stt = merge(mode.sttSelection, globalStt)
+        check(RuntimeChannel.STT, stt, providers, hasCredential) { it.capabilities.stt }
             ?.let { return it }
+        if (providers.firstOrNull { it.id == stt?.providerId }?.type == ProviderType.ON_DEVICE) {
+            onDeviceBlocker(mode.language)?.let { error ->
+                val reason = if (error == SpeechError.UNSUPPORTED) {
+                    ModeAvailability.Reason.ON_DEVICE_UNSUPPORTED
+                } else {
+                    ModeAvailability.Reason.ON_DEVICE_NOT_DOWNLOADED
+                }
+                return ModeAvailability.Unavailable(reason, RuntimeChannel.STT, mode.language.orEmpty())
+            }
+        }
         if (enhancementEnabled) {
             check(RuntimeChannel.TEXT, merge(mode.enhancementSelection, globalText), providers, hasCredential) { it.capabilities.text }
                 ?.let { return it }

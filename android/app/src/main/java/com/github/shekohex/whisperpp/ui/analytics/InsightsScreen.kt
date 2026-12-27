@@ -66,7 +66,7 @@ private val INSIGHTS_MAX_WIDTH = 1_200.dp
 fun InsightsScreen(
     onBack: () -> Unit,
     viewModel: AnalyticsViewModel = containerViewModel { container, _ ->
-        AnalyticsViewModel(container.analyticsRepository, container.settingsRepository.providers)
+        AnalyticsViewModel(container.analyticsRepository, container.dictationProviders)
     },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()

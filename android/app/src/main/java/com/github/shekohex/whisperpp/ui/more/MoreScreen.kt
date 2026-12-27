@@ -8,6 +8,7 @@ import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.Keyboard
+import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.SettingsSuggest
 import androidx.compose.runtime.Composable
@@ -24,6 +25,7 @@ import com.github.shekohex.whisperpp.ui.settings.common.TopLevelPage
 private val AI_MODELS_ENTRIES = listOf(
     HubEntry(Icons.Default.Dns, R.string.more_ai_models_title, R.string.more_ai_models_summary, Destination.ProviderList),
     HubEntry(Icons.Default.SettingsSuggest, R.string.more_provider_selections_title, R.string.more_provider_selections_summary, Destination.ProviderSelections),
+    HubEntry(Icons.Default.PhoneAndroid, R.string.on_device_title, R.string.on_device_summary, Destination.OnDevice),
     HubEntry(Icons.Default.AutoFixHigh, R.string.more_enhancement_title, R.string.more_enhancement_summary, Destination.Enhancement),
 )
 

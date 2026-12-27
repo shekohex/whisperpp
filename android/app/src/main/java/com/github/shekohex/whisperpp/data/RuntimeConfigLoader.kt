@@ -2,6 +2,7 @@ package com.github.shekohex.whisperpp.data
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import com.github.shekohex.whisperpp.asr.SpeechError
 import com.github.shekohex.whisperpp.data.PreferenceKeys.ACTIVE_STT_MODEL_ID
 import com.github.shekohex.whisperpp.data.PreferenceKeys.ACTIVE_STT_PROVIDER_ID
 import com.github.shekohex.whisperpp.data.PreferenceKeys.ACTIVE_TEXT_MODEL_ID
@@ -18,6 +19,10 @@ import kotlinx.coroutines.flow.first
 class RuntimeConfigLoader(
     private val dataStore: DataStore<Preferences>,
     private val repository: SettingsRepository,
+    /** The built-in [OnDevice] provider, selectable next to the configured ones. */
+    private val onDevice: () -> ServiceProvider,
+    /** Why on-device can't take a language right now; only feeds [ModeResolution.availability]. */
+    private val onDeviceBlocker: (language: String?) -> SpeechError? = { null },
     /** Whether a provider has a stored API key; only feeds [ModeResolution.availability]. */
     private val hasCredential: (providerId: String) -> Boolean = { true },
     private val gson: Gson = Gson(),
@@ -42,7 +47,7 @@ class RuntimeConfigLoader(
     /** [modeId] pins a mode (a running session keeps its mode); otherwise selected → app → default. */
     suspend fun load(packageName: String?, modeId: String? = null): Snapshot {
         val prefs = prefs()
-        val providers = repository.providers.first()
+        val providers = repository.providers.first() + onDevice()
         val mode = ModeResolver.resolve(
             ModeResolver.Input(
                 modes = readModes(prefs, gson),
@@ -63,6 +68,7 @@ class RuntimeConfigLoader(
                 globalFormatParagraphs = prefs[PreferenceKeys.FORMAT_PARAGRAPHS_ENABLED] ?: false,
                 globalAutoSend = prefs[PreferenceKeys.AUTO_SEND_AFTER_INSERT] ?: false,
                 hasCredential = hasCredential,
+                onDeviceBlocker = onDeviceBlocker,
             )
         )
         return Snapshot(prefs, providers, mode)

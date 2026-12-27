@@ -1,8 +1,10 @@
 package com.github.shekohex.whisperpp.ui.modes
 
 import androidx.datastore.preferences.core.Preferences
+import com.github.shekohex.whisperpp.asr.SpeechError
 import com.github.shekohex.whisperpp.data.PreferenceKeys
 import com.github.shekohex.whisperpp.data.PromptProfile
+import com.github.shekohex.whisperpp.data.ProviderType
 import com.github.shekohex.whisperpp.data.ServiceProvider
 import com.github.shekohex.whisperpp.domain.modes.Mode
 import com.github.shekohex.whisperpp.domain.modes.ModeAvailability
@@ -16,15 +18,25 @@ data class ModeGlobals(
     val text: Mode.Selection? = null,
     val enhancementEnabled: Boolean = false,
     val hasCredential: (providerId: String) -> Boolean = { true },
+    val onDeviceBlocker: (language: String?) -> SpeechError? = { null },
 ) {
+    /** Whether [mode] (with what it inherits) transcribes on the phone. */
+    fun isOnDevice(mode: Mode): Boolean {
+        val providerId = mode.sttSelection?.providerId?.ifBlank { null } ?: stt?.providerId
+        return providers.firstOrNull { it.id == providerId }?.type == ProviderType.ON_DEVICE
+    }
+
+    fun enhancementOn(mode: Mode): Boolean = mode.enhancementEnabled ?: (enhancementEnabled && !isOnDevice(mode))
+
     fun availabilityOf(mode: Mode): ModeAvailability = ModeResolver.availability(
         mode = mode,
         providers = providers,
         profiles = profiles,
         globalStt = stt,
         globalText = text,
-        enhancementEnabled = mode.enhancementEnabled ?: enhancementEnabled,
+        enhancementEnabled = enhancementOn(mode),
         hasCredential = hasCredential,
+        onDeviceBlocker = onDeviceBlocker,
     )
 
     /** Model name of [selection] (or the inherited one); null when nothing is configured. */
@@ -45,6 +57,7 @@ data class ModeGlobals(
             providers: List<ServiceProvider>,
             profiles: List<PromptProfile>,
             hasCredential: (providerId: String) -> Boolean,
+            onDeviceBlocker: (language: String?) -> SpeechError? = { null },
         ) = ModeGlobals(
             providers = providers,
             profiles = profiles,
@@ -52,6 +65,7 @@ data class ModeGlobals(
             text = selection(prefs[PreferenceKeys.ACTIVE_TEXT_PROVIDER_ID], prefs[PreferenceKeys.ACTIVE_TEXT_MODEL_ID]),
             enhancementEnabled = prefs[PreferenceKeys.ENHANCEMENT_ENABLED] ?: false,
             hasCredential = hasCredential,
+            onDeviceBlocker = onDeviceBlocker,
         )
 
         private fun selection(providerId: String?, modelId: String?): Mode.Selection? {

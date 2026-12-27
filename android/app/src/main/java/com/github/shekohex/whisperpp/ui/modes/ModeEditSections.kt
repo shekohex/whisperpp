@@ -120,14 +120,24 @@ internal fun ModeEnhancementSection(
     profiles: List<PromptProfile>,
     errors: Set<ValidationError>,
     onUpdate: ((Mode) -> Mode) -> Unit,
+    onDevice: Boolean = false,
 ) {
     SectionCard(title = stringResource(R.string.modes_edit_enhancement)) {
         TriStateSelector(
             title = stringResource(R.string.modes_edit_enhancement_enabled),
             value = draft.enhancementEnabled,
             onValueChange = { value -> onUpdate { it.copy(enhancementEnabled = value) } },
+            supporting = if (onDevice) stringResource(R.string.modes_edit_enhancement_on_device_helper) else null,
         )
-        if (draft.enhancementEnabled != false) {
+        if (onDevice && draft.enhancementEnabled == true) {
+            Text(
+                text = stringResource(R.string.modes_edit_enhancement_on_device_warning),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.sm),
+            )
+        }
+        if (draft.enhancementEnabled != false && !(onDevice && draft.enhancementEnabled == null)) {
             ModeSelectionDropdowns(
                 selection = draft.enhancementSelection,
                 providers = providers,

@@ -302,8 +302,8 @@
     <string name="history_detail_no_text_body">لا يوجد نص بعد. أعد المحاولة لنسخ التسجيل المحفوظ.</string>
     <string name="history_retry">إعادة محاولة النسخ</string>
     <string name="history_retranscribe">إعادة نسخ التسجيل</string>
-    <string name="history_retranscribe_confirm_message">إرسال التسجيل مجددًا إلى مزوّد تحويل الكلام إلى نص الحالي لهذا الوضع؟ سيحل النص الجديد محل النص الأصلي والمحسّن عند نجاح النسخ.</string>
-    <string name="history_retry_hint">يرسل التسجيل المحفوظ إلى مزوّد تحويل الكلام إلى نص الحالي.</string>
+    <string name="history_retranscribe_confirm_message">نسخ هذا التسجيل مجددًا باستخدام مزوّد تحويل الكلام إلى نص الحالي لهذا الوضع؟ سيحل النص الجديد محل النص الأصلي والمحسّن عند نجاح النسخ.</string>
+    <string name="history_retry_hint">ينسخ التسجيل المحفوظ باستخدام مزوّد تحويل الكلام إلى نص الحالي.</string>
     <string name="history_retry_running">جارٍ النسخ…</string>
     <string name="history_retry_done">تم حفظ النص</string>
     <string name="history_retry_failed">فشلت إعادة المحاولة: %1$s</string>
@@ -618,7 +618,7 @@
     <string name="onboarding_page_indicator">الخطوة %1$d من %2$d</string>
     <string name="onboarding_welcome_title">مرحبًا بك في Whisper++</string>
     <string name="onboarding_welcome_body">لوحة مفاتيح صوتية لكل التطبيقات: اضغط مطولًا على زر الميكروفون وتحدّث، وستُكتب كلماتك تلقائيًا.</string>
-    <string name="onboarding_welcome_cloud">يتم النسخ عبر السحابة. لا يُرسل الصوت إلا إلى المزوّد الذي تختاره، باستخدام مفتاح API الخاص بك.</string>
+    <string name="onboarding_welcome_cloud">انسخ على هذا الهاتف دون رفع أي شيء، أو عبر السحابة حيث لا يُرسل الصوت إلا إلى المزوّد الذي تختاره، باستخدام مفتاح API الخاص بك.</string>
     <string name="onboarding_enable_title">تفعيل لوحة المفاتيح</string>
     <string name="onboarding_enable_body">فعّل Whisper++ في قائمة لوحات المفاتيح في النظام لتتمكن التطبيقات الأخرى من استخدامه.</string>
     <string name="onboarding_enable_action">فتح إعدادات لوحة المفاتيح</string>
@@ -631,8 +631,8 @@
     <string name="onboarding_mic_action">السماح بالميكروفون</string>
     <string name="onboarding_mic_open_settings">فتح إعدادات التطبيق</string>
     <string name="onboarding_mic_denied">تم رفض الوصول إلى الميكروفون. فعّله من إعدادات التطبيق.</string>
-    <string name="onboarding_provider_title">ربط مزوّد</string>
-    <string name="onboarding_provider_body">أضف مفتاح API لـ OpenAI أو Groq أو Gemini أو نقطة اتصال متوافقة، ثم اختر نموذجًا للإملاء.</string>
+    <string name="onboarding_provider_title">اختر طريقة النسخ</string>
+    <string name="onboarding_provider_body">انسخ على هذا الهاتف دون حساب، أو أضف مفتاح API لـ OpenAI أو Groq أو Gemini أو نقطة اتصال متوافقة، ثم اختر نموذجًا للإملاء.</string>
     <string name="onboarding_provider_add">إضافة مزوّد</string>
     <string name="onboarding_provider_choose">اختيار نموذج الإملاء</string>
 

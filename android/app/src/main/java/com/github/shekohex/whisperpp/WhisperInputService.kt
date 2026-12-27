@@ -32,6 +32,7 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.ExtractedText
 import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputMethodManager
+import com.github.shekohex.whisperpp.app.appContainer
 import com.github.shekohex.whisperpp.ime.ImeComponents
 import com.github.shekohex.whisperpp.ime.ImeController
 import com.github.shekohex.whisperpp.ime.ImeHost
@@ -93,6 +94,22 @@ class WhisperInputService : InputMethodService() {
         components = ImeComponents(host, serviceScope)
         controller = ImeController(host, serviceScope, components)
         controller.start()
+    }
+
+    /** The loaded speech model is by far the largest thing held; it comes back when the keyboard next shows. */
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        // Not for going out of sight: the model stays loaded across apps and between recordings.
+        if (level != TRIM_MEMORY_UI_HIDDEN && level != TRIM_MEMORY_BACKGROUND && level != TRIM_MEMORY_RUNNING_MODERATE) {
+            logLifecycle("onTrimMemory level=$level")
+            appContainer.speechEngine.trim()
+        }
+    }
+
+    override fun onLowMemory() {
+        super.onLowMemory()
+        logLifecycle("onLowMemory")
+        appContainer.speechEngine.trim()
     }
 
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {

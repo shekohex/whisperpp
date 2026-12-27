@@ -279,6 +279,7 @@ class CommandModeController(private val deps: Deps) {
             is CommandRuntimeConfig.Resolution.Ready -> return resolution.config
             CommandRuntimeConfig.Resolution.MissingStt -> R.string.command_error_setup_stt
             CommandRuntimeConfig.Resolution.MissingText -> R.string.command_error_setup_text
+            CommandRuntimeConfig.Resolution.OnDevice -> R.string.command_error_on_device
         }
         cancelCommandMode(showError = true, message = string(message))
         return null

@@ -1,11 +1,16 @@
 package com.github.shekohex.whisperpp.ime
 
 import android.content.Context
+import android.content.Intent
 import android.media.AudioManager
 import android.os.SystemClock
 import androidx.annotation.RawRes
+import com.github.shekohex.whisperpp.EXTRA_SETTINGS_DESTINATION
+import com.github.shekohex.whisperpp.MainActivity
 import com.github.shekohex.whisperpp.R
 import com.github.shekohex.whisperpp.app.appContainer
+import com.github.shekohex.whisperpp.asr.SpeechError
+import com.github.shekohex.whisperpp.asr.SpeechException
 import com.github.shekohex.whisperpp.core.audio.AmplitudeMeter
 import com.github.shekohex.whisperpp.core.audio.AudioFocusController
 import com.github.shekohex.whisperpp.core.audio.AudioRecorder
@@ -22,6 +27,7 @@ import com.github.shekohex.whisperpp.domain.dictation.TextCommitter
 import com.github.shekohex.whisperpp.privacy.SecureFieldDetector
 import com.github.shekohex.whisperpp.ui.keyboard.EnhancementNoticeStyle
 import com.github.shekohex.whisperpp.ui.keyboard.KeyboardModeController
+import com.github.shekohex.whisperpp.ui.navigation.SettingsDeepLinks
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.first
@@ -67,17 +73,26 @@ class ImeComponents(private val host: ImeHost, private val scope: CoroutineScope
     val soundCues = SoundCues(context, scope, repository.soundEffectsEnabled)
     val feedback = KeyboardFeedback(context, scope, dataStore, soundCues) { host.decorView }
     private val hasCredential: (String) -> Boolean = { !container.secretsStore.getProviderApiKey(it).isNullOrBlank() }
-    private val configLoader = RuntimeConfigLoader(dataStore = dataStore, repository = repository, hasCredential = hasCredential)
+    private val speechEngine = container.speechEngine
+    private val configLoader = RuntimeConfigLoader(
+        dataStore = dataStore,
+        repository = repository,
+        onDevice = container::onDeviceProvider,
+        onDeviceBlocker = speechEngine::blocker,
+        hasCredential = hasCredential,
+    )
+    val onDeviceWarmup = OnDeviceWarmup(scope, speechEngine, configLoader, dataStore, container.speechModels.state)
     val disclosureGate = FirstUseDisclosureGate(context.resources, dataStore, scope)
 
     /** Keyboard mode chip (§4.10); the explicit choice ends when the window hides or the app changes. */
     val keyboardModes = KeyboardModeController(
         repository = container.modesRepository,
-        providers = repository.providers,
+        providers = container.dictationProviders,
         profiles = repository.promptProfiles,
         prefs = dataStore.data,
         hasCredential = hasCredential,
         scope = scope,
+        onDeviceBlocker = speechEngine::blocker,
     )
     /** The focused editor, as last announced by `onStartInput`. */
     var lastFocusKey: FocusKey? = null
@@ -171,11 +186,24 @@ class ImeComponents(private val host: ImeHost, private val scope: CoroutineScope
             requests = requestFactory,
             onBlocked = { feedback.perform() },
             onSetupRequired = context::showSetupRequiredToast,
+            onDeviceBlocker = speechEngine::blocker,
+            onDeviceSetup = ::onDeviceSetupRequired,
             describeWarnings = { warnings, channel -> runtimeWarningNotice(context, warnings, channel) },
             onNotice = { notices.show(it, EnhancementNoticeStyle.INFO) },
             onStreamingUnsupported = { context.showShortToast(context.getString(R.string.dictation_streaming_unsupported)) },
         )
     )
+
+    private fun onDeviceSetupRequired(error: SpeechError) {
+        context.showShortToast(SpeechException(error).toUserMessage(context))
+        if (error == SpeechError.NO_MODEL || error == SpeechError.LANGUAGE_MISSING) {
+            context.startActivity(
+                Intent(context, MainActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    .putExtra(EXTRA_SETTINGS_DESTINATION, SettingsDeepLinks.ON_DEVICE),
+            )
+        }
+    }
 
     private fun createEnhancementStep(): DictationEnhancementStep = DictationEnhancementStep(
         DictationEnhancementStep.Deps(

@@ -25,6 +25,7 @@ class ModesRepositoryTest {
         assertEquals(
             listOf(
                 ModeSeeds.DICTATION_ID,
+                ModeSeeds.ON_DEVICE_ID,
                 ModeSeeds.CHAT_ID,
                 ModeSeeds.EMAIL_ID,
                 ModeSeeds.REWRITE_ID,
@@ -51,7 +52,7 @@ class ModesRepositoryTest {
         assertEquals(1, code.size)
         assertEquals("Code v2", code.single().name)
         assertEquals("en", code.single().language)
-        assertEquals(7, repository.modes.first().size)
+        assertEquals(8, repository.modes.first().size)
     }
 
     @Test

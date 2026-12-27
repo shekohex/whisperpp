@@ -49,6 +49,10 @@ sealed interface Destination {
     data class ProviderEdit(val id: String? = null, val cloneFromId: String? = null) : Destination
 
     // Dictation & audio.
+    /** On-device dictation: the models and downloads screen. */
+    @Serializable
+    data object OnDevice : Destination
+
     @Serializable
     data object DictationSettings : Destination
 

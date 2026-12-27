@@ -155,6 +155,7 @@ internal fun ProviderPage(
     onConnect: () -> Unit,
     onLater: () -> Unit,
     modifier: Modifier = Modifier,
+    onOnDevice: (() -> Unit)? = null,
 ) {
     OnboardingPageLayout(
         icon = Icons.Filled.Cloud,
@@ -174,6 +175,11 @@ internal fun ProviderPage(
                         if (hasProviders) R.string.onboarding_provider_choose else R.string.onboarding_provider_add,
                     ),
                 )
+            }
+            if (onOnDevice != null) {
+                OutlinedButton(onClick = onOnDevice, modifier = Modifier.testTag("onboarding_on_device")) {
+                    Text(stringResource(R.string.onboarding_on_device))
+                }
             }
             OutlinedButton(onClick = onLater) { Text(stringResource(R.string.onboarding_later)) }
         }

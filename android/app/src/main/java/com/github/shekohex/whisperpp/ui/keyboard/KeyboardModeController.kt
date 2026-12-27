@@ -2,6 +2,7 @@ package com.github.shekohex.whisperpp.ui.keyboard
 
 import android.util.Log
 import androidx.datastore.preferences.core.Preferences
+import com.github.shekohex.whisperpp.asr.SpeechError
 import com.github.shekohex.whisperpp.data.PromptProfile
 import com.github.shekohex.whisperpp.data.ServiceProvider
 import com.github.shekohex.whisperpp.data.modes.ModesRepository
@@ -28,11 +29,12 @@ class KeyboardModeController(
     prefs: Flow<Preferences>,
     hasCredential: (providerId: String) -> Boolean,
     private val scope: CoroutineScope,
+    onDeviceBlocker: (language: String?) -> SpeechError? = { null },
 ) {
     private val packageName = MutableStateFlow<String?>(null)
 
     private val globals: Flow<ModeGlobals> = combine(providers, profiles, prefs) { providerList, profileList, preferences ->
-        ModeGlobals.from(preferences, providerList, profileList, hasCredential)
+        ModeGlobals.from(preferences, providerList, profileList, hasCredential, onDeviceBlocker)
     }
 
     /** Null until the modes and settings were read. */

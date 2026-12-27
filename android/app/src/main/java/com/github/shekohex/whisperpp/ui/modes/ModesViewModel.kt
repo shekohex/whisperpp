@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.datastore.preferences.core.Preferences
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.github.shekohex.whisperpp.asr.SpeechError
 import com.github.shekohex.whisperpp.data.PromptProfile
 import com.github.shekohex.whisperpp.data.ServiceProvider
 import com.github.shekohex.whisperpp.data.modes.LegacyModesMigration
@@ -35,15 +36,17 @@ class ModesViewModel(
     prefs: Flow<Preferences>,
     hasCredential: (providerId: String) -> Boolean,
     private val loadApps: suspend () -> List<LauncherApp>,
+    private val onDeviceBlocker: (language: String?) -> SpeechError? = { null },
 ) : ViewModel() {
     constructor(container: AppContainer, loadApps: suspend () -> List<LauncherApp>) : this(
         modesRepository = container.modesRepository,
         migration = container.legacyModesMigration,
-        providers = container.settingsRepository.providers,
+        providers = container.dictationProviders,
         profiles = container.settingsRepository.promptProfiles,
         prefs = container.settingsDataStore.data,
         hasCredential = { id -> !container.secretsStore.getProviderApiKey(id).isNullOrBlank() },
         loadApps = loadApps,
+        onDeviceBlocker = container.speechEngine::blocker,
     )
 
     /** One card; null labels mean "not set" and hide the chip. */
@@ -90,7 +93,7 @@ class ModesViewModel(
     }
 
     private val globals: Flow<ModeGlobals> = combine(providers, profiles, prefs) { providerList, profileList, preferences ->
-        ModeGlobals.from(preferences, providerList, profileList, hasCredential)
+        ModeGlobals.from(preferences, providerList, profileList, hasCredential, onDeviceBlocker)
     }
 
     val uiState: StateFlow<UiState> = combine(
@@ -169,7 +172,7 @@ class ModesViewModel(
     }
 
     private fun card(mode: Mode, globals: ModeGlobals, appLabels: Map<String, String>): Card {
-        val enhancementOn = mode.enhancementEnabled ?: globals.enhancementEnabled
+        val enhancementOn = globals.enhancementOn(mode)
         return Card(
             mode = mode,
             availability = globals.availabilityOf(mode),

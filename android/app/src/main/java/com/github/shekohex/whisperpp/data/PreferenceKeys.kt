@@ -119,6 +119,16 @@ object PreferenceKeys {
     /** Epoch millis of the last retention pruning; machine state, not backed up. */
     val HISTORY_LAST_PRUNE_AT = longPreferencesKey("history-last-prune-at")
 
+    // On-device dictation. The language is absent for Auto-Detect; the last spoken one is machine state.
+    val ON_DEVICE_LANGUAGE = stringPreferencesKey("on-device-language")
+    val ON_DEVICE_PARAGRAPHS = booleanPreferencesKey("on-device-paragraphs")
+    val ON_DEVICE_LAST_SPOKEN = stringPreferencesKey("on-device-last-spoken")
+    /** The cloud dictation selection that "On this phone" replaced, to go back to. */
+    val ON_DEVICE_PREVIOUS_STT_PROVIDER_ID = stringPreferencesKey("on-device-previous-stt-provider-id")
+    val ON_DEVICE_PREVIOUS_STT_MODEL_ID = stringPreferencesKey("on-device-previous-stt-model-id")
+    /** The On-device mode was added once; later deletes by the user stick. */
+    val ON_DEVICE_MODE_SEEDED = booleanPreferencesKey("on_device_mode_seeded_v1")
+
     val SETTINGS: List<PreferenceKey<*>> = listOf(
         SPEECH_TO_TEXT_BACKEND,
         ACTIVE_STT_PROVIDER_ID,
@@ -198,6 +208,12 @@ object PreferenceKeys {
         HISTORY_KEEP_AUDIO,
         HISTORY_RETENTION_DAYS,
         HISTORY_LAST_PRUNE_AT,
+        ON_DEVICE_LANGUAGE,
+        ON_DEVICE_PARAGRAPHS,
+        ON_DEVICE_LAST_SPOKEN,
+        ON_DEVICE_PREVIOUS_STT_PROVIDER_ID,
+        ON_DEVICE_PREVIOUS_STT_MODEL_ID,
+        ON_DEVICE_MODE_SEEDED,
     )
 
     // Analytics DataStore ("analytics")

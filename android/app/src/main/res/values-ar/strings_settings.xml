@@ -146,7 +146,7 @@
     <string name="privacy_reset_disclosures">إعادة ضبط إشعارات الاستخدام الأول</string>
     <string name="privacy_reset_disclosures_summary">تُطبَّق التغييرات فورًا. تؤدي إعادة الضبط إلى عرض كل إشعار استخدام أول مرة أخرى عند تشغيل الميزة التالية.</string>
     <string name="privacy_send_policy_group">سياسة الإرسال لكل تطبيق</string>
-    <string name="privacy_send_policy_hint">الإرسال إلى المزوّدين السحابيين مسموح افتراضيًا. أوقفه لأي تطبيق لحظره.</string>
+    <string name="privacy_send_policy_hint">الإرسال إلى المزوّدين السحابيين مسموح افتراضيًا. أوقفه لأي تطبيق لمنع الإملاء فيه، بما في ذلك الإملاء على الجهاز.</string>
     <string name="privacy_search_apps">البحث في التطبيقات المثبّتة</string>
     <string name="privacy_no_matching_apps">لا توجد تطبيقات مطابقة</string>
     <string name="privacy_allow_external_sending">السماح بالإرسال</string>

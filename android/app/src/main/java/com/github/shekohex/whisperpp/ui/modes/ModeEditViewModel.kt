@@ -3,7 +3,9 @@ package com.github.shekohex.whisperpp.ui.modes
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.github.shekohex.whisperpp.data.PreferenceKeys
 import com.github.shekohex.whisperpp.data.PromptProfile
+import com.github.shekohex.whisperpp.data.ProviderType
 import com.github.shekohex.whisperpp.data.ServiceProvider
 import com.github.shekohex.whisperpp.data.modes.ModesRepository
 import com.github.shekohex.whisperpp.di.AppContainer
@@ -16,6 +18,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -30,13 +34,16 @@ class ModeEditViewModel(
     providers: Flow<List<ServiceProvider>>,
     profiles: Flow<List<PromptProfile>>,
     private val loadApps: suspend () -> List<LauncherApp>,
+    /** The global dictation provider id, which a mode without its own inherits. */
+    globalSttProvider: Flow<String> = flowOf(""),
 ) : ViewModel() {
     constructor(container: AppContainer, modeId: String?, loadApps: suspend () -> List<LauncherApp>) : this(
         modeId = modeId,
         modesRepository = container.modesRepository,
-        providers = container.settingsRepository.providers,
+        providers = container.dictationProviders,
         profiles = container.settingsRepository.promptProfiles,
         loadApps = loadApps,
+        globalSttProvider = container.settingsDataStore.data.map { it[PreferenceKeys.ACTIVE_STT_PROVIDER_ID].orEmpty() },
     )
 
     enum class ValidationError {
@@ -63,6 +70,8 @@ class ModeEditViewModel(
         val errors: Set<ValidationError> = emptySet(),
         /** Errors are shown once a save was attempted. */
         val showErrors: Boolean = false,
+        /** The draft transcribes on the phone, so inherited enhancement stays off. */
+        val onDevice: Boolean = false,
     ) {
         /** The other mode that currently owns [packageName]; it moves to the draft on save. */
         fun ownerOf(packageName: String): Mode? = otherModes.firstOrNull { packageName in it.appPackages }
@@ -77,13 +86,15 @@ class ModeEditViewModel(
     private val edit = MutableStateFlow(Edit())
     private val apps = MutableStateFlow<List<LauncherApp>>(emptyList())
 
+    private val providersAndGlobal = combine(providers, globalSttProvider, ::Pair)
+
     val uiState: StateFlow<UiState> = combine(
         edit,
         modesRepository.modes,
-        providers,
+        providersAndGlobal,
         profiles,
         apps,
-    ) { current, modes, providerList, profileList, appList ->
+    ) { current, modes, (providerList, globalProviderId), profileList, appList ->
         val draft = current.draft ?: Mode()
         val others = modes.filter { it.id != draft.id }
         UiState(
@@ -96,6 +107,9 @@ class ModeEditViewModel(
             installedApps = appList,
             errors = validate(draft, others),
             showErrors = current.showErrors,
+            onDevice = providerList.firstOrNull {
+                it.id == (draft.sttSelection?.providerId?.ifBlank { null } ?: globalProviderId)
+            }?.type == ProviderType.ON_DEVICE,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), UiState())
 

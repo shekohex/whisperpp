@@ -5,6 +5,7 @@ import com.github.shekohex.whisperpp.data.EffectiveRuntimeConfig
 import com.github.shekohex.whisperpp.data.PreferenceKeys.COMMAND_TEXT_MODEL_ID
 import com.github.shekohex.whisperpp.data.PreferenceKeys.COMMAND_TEXT_PROVIDER_ID
 import com.github.shekohex.whisperpp.data.PreferenceKeys.USE_CONTEXT
+import com.github.shekohex.whisperpp.data.ProviderType
 import com.github.shekohex.whisperpp.data.RuntimeConfigLoader
 import com.github.shekohex.whisperpp.data.ServiceProvider
 
@@ -23,6 +24,9 @@ data class CommandRuntimeConfig(
         data class Ready(val config: CommandRuntimeConfig) : Resolution
         data object MissingStt : Resolution
         data object MissingText : Resolution
+
+        /** Command mode sends text to a cloud model, so it is off in on-device modes. */
+        data object OnDevice : Resolution
     }
 
     companion object {
@@ -34,6 +38,7 @@ data class CommandRuntimeConfig(
             if (sttProvider == null || sttModelId.isBlank() || sttProvider.models.none { it.id == sttModelId }) {
                 return Resolution.MissingStt
             }
+            if (sttProvider.type == ProviderType.ON_DEVICE) return Resolution.OnDevice
 
             val overrideProviderId = prefs[COMMAND_TEXT_PROVIDER_ID]?.trim().orEmpty()
             val overrideModelId = prefs[COMMAND_TEXT_MODEL_ID]?.trim().orEmpty()

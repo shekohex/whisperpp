@@ -55,6 +55,7 @@ internal fun ProviderBasicsSection(
     onLanguageChange: (String) -> Unit,
     onBaseUrlChange: (String) -> Unit,
 ) {
+    val configurable = ProviderType.entries - ProviderType.ON_DEVICE
     val typeLabels = ProviderType.entries.associateWith { stringResource(it.labelRes()) }
     OutlinedTextField(
         value = draft.name,
@@ -67,7 +68,7 @@ internal fun ProviderBasicsSection(
     SettingsDropdown(
         label = stringResource(R.string.provider_type_label),
         value = stringResource(draft.type.labelRes()),
-        options = if (typeEditable) ProviderType.entries else emptyList(),
+        options = if (typeEditable) configurable else emptyList(),
         optionLabel = { typeLabels.getValue(it) },
         onSelect = onTypeChange,
         enabled = typeEditable,

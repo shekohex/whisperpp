@@ -5,7 +5,10 @@ import java.util.UUID
 
 enum class ProviderType {
     OPENAI, WHISPER_ASR, GEMINI, CUSTOM,
-    DEEPGRAM, ELEVENLABS, MISTRAL, SONIOX, SPEECHMATICS, ASSEMBLYAI, XAI, CARTESIA;
+    DEEPGRAM, ELEVENLABS, MISTRAL, SONIOX, SPEECHMATICS, ASSEMBLYAI, XAI, CARTESIA,
+
+    /** The built-in [OnDevice] provider; users can't create one. */
+    ON_DEVICE;
 
     override fun toString(): String {
         return when(this) {
@@ -21,16 +24,18 @@ enum class ProviderType {
             ASSEMBLYAI -> "AssemblyAI"
             XAI -> "xAI"
             CARTESIA -> "Cartesia"
+            ON_DEVICE -> "On-device"
         }
     }
 }
 
-/** Cloud speech providers that dictate over their own WebSocket protocol (no on-device models). */
+/** Cloud speech providers that dictate over their own WebSocket protocol. */
 val ProviderType.isCloudRealtime: Boolean
     get() = when (this) {
         ProviderType.DEEPGRAM, ProviderType.ELEVENLABS, ProviderType.MISTRAL, ProviderType.SONIOX,
         ProviderType.SPEECHMATICS, ProviderType.ASSEMBLYAI, ProviderType.XAI, ProviderType.CARTESIA -> true
-        ProviderType.OPENAI, ProviderType.WHISPER_ASR, ProviderType.GEMINI, ProviderType.CUSTOM -> false
+        ProviderType.OPENAI, ProviderType.WHISPER_ASR, ProviderType.GEMINI, ProviderType.CUSTOM,
+        ProviderType.ON_DEVICE -> false
     }
 
 /**
@@ -142,7 +147,7 @@ val ProviderType.acceptsTranscriptionPrompt: Boolean
         ProviderType.OPENAI, ProviderType.CUSTOM, ProviderType.GEMINI,
         ProviderType.DEEPGRAM, ProviderType.ELEVENLABS, ProviderType.SONIOX, ProviderType.SPEECHMATICS,
         ProviderType.ASSEMBLYAI, ProviderType.XAI -> true
-        ProviderType.WHISPER_ASR, ProviderType.MISTRAL, ProviderType.CARTESIA -> false
+        ProviderType.WHISPER_ASR, ProviderType.MISTRAL, ProviderType.CARTESIA, ProviderType.ON_DEVICE -> false
     }
 
 /** Gemini `generateContent` models (not embeddings) accept inline audio. */

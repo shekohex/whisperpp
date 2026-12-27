@@ -9,6 +9,7 @@ import com.github.shekohex.whisperpp.core.audio.SoundCues
 import com.github.shekohex.whisperpp.data.PreferenceKeys.CANCEL_CONFIRMATION
 import com.github.shekohex.whisperpp.data.PreferenceKeys.DISCLOSURE_SHOWN_DICTATION_AUDIO
 import com.github.shekohex.whisperpp.data.PreferenceKeys.USE_CONTEXT
+import com.github.shekohex.whisperpp.data.ProviderType
 import com.github.shekohex.whisperpp.dictation.FocusKey
 import com.github.shekohex.whisperpp.domain.dictation.DictationSession
 import com.github.shekohex.whisperpp.domain.dictation.TextCommitter
@@ -56,6 +57,10 @@ class DictationIntentRouter(private val deps: Deps) {
         .stateIn(deps.scope, SharingStarted.Eagerly, null)
     private var dictationDisclosureJob: Job? = null
 
+    // What the button did while that start was still deciding whether to show it.
+    private var releasedWhileDeciding = false
+    private var lockedWhileDeciding = false
+
     private val session = deps.session
     private val context = deps.context
 
@@ -65,9 +70,18 @@ class DictationIntentRouter(private val deps: Deps) {
     fun onRecordIntent(intent: RecordIntent) {
         when (intent) {
             is RecordIntent.PressStart -> onPressStart(intent.locked)
-            RecordIntent.PressRelease -> session.onPressRelease()
-            RecordIntent.Lock -> session.onLock()
-            RecordIntent.Cancel -> discardRecording()
+            RecordIntent.PressRelease -> {
+                releasedWhileDeciding = true
+                session.onPressRelease()
+            }
+            RecordIntent.Lock -> {
+                lockedWhileDeciding = true
+                session.onLock()
+            }
+            RecordIntent.Cancel -> {
+                dictationDisclosureJob?.cancel()
+                discardRecording()
+            }
             RecordIntent.Stop -> onSendAction()
             RecordIntent.Pause -> session.onPause()
             RecordIntent.Resume -> session.onResume()
@@ -95,10 +109,9 @@ class DictationIntentRouter(private val deps: Deps) {
             Log.i(TAG, "press ignored: disclosure already open")
             return
         }
-        dictationDisclosureJob = deps.scope.launch {
-            // The finger leaves the button to answer the disclosure, so a confirmed start is hands-free.
-            if (confirmDictationDisclosure()) session.onPressStart(locked = true)
-        }
+        releasedWhileDeciding = false
+        lockedWhileDeciding = false
+        dictationDisclosureJob = deps.scope.launch { startAfterDisclosure(locked) }
     }
 
     fun onCancelAction() {
@@ -148,23 +161,30 @@ class DictationIntentRouter(private val deps: Deps) {
         session.onCancel()
     }
 
-    private suspend fun confirmDictationDisclosure(): Boolean {
+    private suspend fun startAfterDisclosure(locked: Boolean) {
         if (!deps.awaitMigrations()) {
             context.showSetupRequiredToast()
-            return false
+            return
         }
         val selection = deps.startPlanner.resolveStt(deps.currentPackageName())
         if (selection == null) {
             context.showSetupRequiredToast()
-            return false
+            return
+        }
+        // On-device sends nothing anywhere, so there is nothing to disclose and the press stays a press.
+        if (selection.provider.type == ProviderType.ON_DEVICE) {
+            session.onPressStart(locked || lockedWhileDeciding)
+            if (releasedWhileDeciding && !lockedWhileDeciding) session.onPressRelease()
+            return
         }
         val disclosure = PrivacyDisclosureFormatter.disclosureForDictation(
             provider = selection.provider,
             selectedModelId = selection.modelId,
             useContext = selection.prefs[USE_CONTEXT] ?: false,
         )
-        return deps.disclosures.await(FirstUseDisclosureGate.Mode.DICTATION_AUDIO, disclosure) ==
-            FirstUseDisclosureGate.Decision.CONTINUE
+        val decision = deps.disclosures.await(FirstUseDisclosureGate.Mode.DICTATION_AUDIO, disclosure)
+        // The finger left the button to answer the disclosure, so a confirmed start is hands-free.
+        if (decision == FirstUseDisclosureGate.Decision.CONTINUE) session.onPressStart(locked = true)
     }
 
     private fun confirmCancelAction(onConfirm: () -> Unit) {

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- On-device transcription: the provider, its screen and its errors -->
+    <string name="on_device_provider_name">On this phone</string>
+    <string name="on_device_title">On-device transcription</string>
+    <string name="on_device_summary">Dictate without a cloud, and manage downloaded languages</string>
+    <string name="on_device_intro_title">Talk and watch it type</string>
+    <string name="on_device_intro_body">Your words appear while you speak. The model stays ready while you use the keyboard.</string>
+    <string name="on_device_private_title">Stays on this phone</string>
+    <string name="on_device_private_body">Speech is turned into text here and nothing is uploaded. Enhancement stays off unless you turn it on for a mode.</string>
+
+    <string name="on_device_error_unsupported">On-device transcription isn’t available on this phone’s processor.</string>
+    <string name="on_device_error_no_model">Download a language to dictate on this phone.</string>
+    <string name="on_device_error_language_missing">This mode’s language isn’t downloaded for on-device transcription.</string>
+    <string name="on_device_error_low_memory">Not enough free memory to transcribe. Close some apps and try again.</string>
+    <string name="on_device_error_failed">On-device transcription failed. Try again.</string>
+
+    <string name="on_device_mode_section">Transcribe with</string>
+    <string name="on_device_phone">This phone</string>
+    <string name="on_device_phone_hint">Audio never leaves the phone.</string>
+    <string name="on_device_cloud">Cloud provider</string>
+    <string name="on_device_cloud_hint">Audio is uploaded to the provider you set up.</string>
+    <string name="on_device_mode_override">The %1$s mode has its own transcription setting, so this choice doesn’t change it.</string>
+
+    <string name="on_device_languages_section">Languages</string>
+    <string name="on_device_languages_need_one">Download one language to start.</string>
+    <string name="on_device_language_auto">Auto-Detect</string>
+    <string name="on_device_language_auto_hint">Chooses among the downloaded languages.</string>
+    <string name="on_device_language_selected">Selected</string>
+    <string name="on_device_language_arabic_note">Egyptian dialect</string>
+    <string name="on_device_language_shared">Same file as %1$s</string>
+    <string name="on_device_language_progress">Downloading %1$s of %2$s</string>
+    <string name="on_device_language_waiting_network">Waiting for a connection</string>
+    <string name="on_device_language_waiting_wifi">Waiting for Wi-Fi</string>
+    <string name="on_device_language_retrying">Connection lost. It will try again.</string>
+    <string name="on_device_language_failed_network">Couldn’t download. Check the connection.</string>
+    <string name="on_device_language_failed_damaged">The file didn’t match. Download it again.</string>
+    <string name="on_device_language_failed_space">Not enough free space.</string>
+    <string name="on_device_language_failed_server">The download server refused the request.</string>
+    <string name="on_device_language_update_ready">Update available, %1$s</string>
+    <string name="on_device_language_downloaded">Downloaded</string>
+    <string name="on_device_language_use_mobile">Use mobile data</string>
+    <string name="on_device_language_cancel">Cancel download</string>
+    <string name="on_device_language_update">Update</string>
+    <string name="on_device_language_select">Select</string>
+    <string name="on_device_language_delete">Delete %1$s</string>
+    <string name="on_device_language_retry">Try again</string>
+    <string name="on_device_language_download">Download</string>
+    <string name="on_device_language_arabic_english">English words inside Arabic speech are written in Arabic letters. You can edit before sending.</string>
+
+    <string name="on_device_delete">Delete</string>
+    <string name="on_device_delete_all">Delete all downloads</string>
+    <string name="on_device_delete_all_title">Delete all downloads?</string>
+    <string name="on_device_delete_all_body">Frees %1$s. On-device dictation stops working until you download a language again.</string>
+    <string name="on_device_delete_title">Delete %1$s?</string>
+    <string name="on_device_delete_lost">You won’t be able to dictate %1$s on this phone.</string>
+    <string name="on_device_delete_stays">%1$s stays available from another download.</string>
+    <string name="on_device_delete_frees">Frees %1$s.</string>
+
+    <string name="on_device_paragraphs_title">Divide into paragraphs</string>
+    <string name="on_device_paragraphs_hint">For text longer than 300 characters.</string>
+    <string name="on_device_shared_note">The first download also brings %1$s of shared files: speech detection, language detection and paragraphs.</string>
+    <string name="on_device_mobile_title">Download over mobile data?</string>
+    <string name="on_device_mobile_body">%1$s will be downloaded.</string>
+
+    <string name="command_error_on_device">Command mode sends text to a cloud model, so it is off in on-device modes.</string>
+    <string name="modes_edit_enhancement_on_device_helper">Off by default for on-device transcription.</string>
+    <string name="modes_edit_enhancement_on_device_warning">Enhancement is on: the transcribed text is sent to a cloud model, so this mode does not keep everything on the phone.</string>
+    <string name="privacy_disclosure_on_device_data">Audio is transcribed on this phone. Nothing is uploaded.</string>
+    <string name="privacy_disclosure_on_device_context">No text or audio is sent for dictation.</string>
+    <string name="onboarding_on_device">Transcribe on this phone</string>
+    <string name="setup_action_on_device">Or use this phone</string>
+    <string name="about_licenses_speech">Speech engine notices and GPL-3.0</string>
+    <string name="on_device_unavailable_title">Not available on this phone</string>
+</resources>

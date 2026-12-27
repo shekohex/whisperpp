@@ -14,7 +14,7 @@ internal fun buildSetupIssues(
     onNavigate: (Destination) -> Unit,
 ): List<HomeSetupIssue> = buildList {
     val validation = summary.validation
-    if (summary.providers.isNotEmpty() && !validation.isTextValid) {
+    if (summary.hasCloudProviders && !validation.isTextValid) {
         add(
             HomeSetupIssue(
                 resources.getString(R.string.home_issue_enhancement),

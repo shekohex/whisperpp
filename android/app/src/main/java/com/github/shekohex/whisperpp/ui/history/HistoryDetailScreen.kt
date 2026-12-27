@@ -73,6 +73,7 @@ fun HistoryDetailScreen(entryId: Long, onBack: () -> Unit) {
         val config = RuntimeConfigLoader(
             dataStore = container.settingsDataStore,
             repository = container.settingsRepository,
+            onDevice = container::onDeviceProvider,
             hasCredential = { !container.secretsStore.getProviderApiKey(it).isNullOrBlank() },
         )
         val sttTranscriber = SttTranscriber(appContext, container.providerFactory)

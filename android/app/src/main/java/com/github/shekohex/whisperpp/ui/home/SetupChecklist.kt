@@ -22,6 +22,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import com.github.shekohex.whisperpp.R
+import com.github.shekohex.whisperpp.asr.TinyAsr
 import com.github.shekohex.whisperpp.core.permissions.KeyboardSetup
 import com.github.shekohex.whisperpp.domain.setup.SetupStatus
 import com.github.shekohex.whisperpp.ui.components.PreviewSurface
@@ -63,6 +64,7 @@ internal fun SetupChecklistCard(
             onNavigate(if (hasProviders) Destination.ProviderSelections else Destination.ProviderEdit())
         },
         modifier = modifier,
+        onOnDevice = if (TinyAsr.available) ({ onNavigate(Destination.OnDevice) }) else null,
     )
 }
 
@@ -77,6 +79,7 @@ fun SetupChecklist(
     onMic: () -> Unit,
     onProvider: () -> Unit,
     modifier: Modifier = Modifier,
+    onOnDevice: (() -> Unit)? = null,
 ) {
     if (status.isComplete) return
     SectionCard(
@@ -127,6 +130,8 @@ fun SetupChecklist(
             pendingText = stringResource(R.string.setup_status_provider_missing),
             actionLabel = stringResource(if (hasProviders) R.string.setup_action_choose else R.string.setup_action_add),
             onAction = onProvider,
+            secondaryLabel = stringResource(R.string.setup_action_on_device),
+            onSecondary = onOnDevice,
         )
     }
 }
@@ -141,6 +146,8 @@ private fun ChecklistRow(
     actionLabel: String,
     onAction: () -> Unit,
     actionEnabled: Boolean = true,
+    secondaryLabel: String = "",
+    onSecondary: (() -> Unit)? = null,
 ) {
     Row(
         modifier = Modifier
@@ -156,6 +163,9 @@ private fun ChecklistRow(
         ) {
             Text(title, style = MaterialTheme.typography.titleSmall)
             SetupStepChip(done = done, doneText = doneText, pendingText = pendingText)
+            if (!done && onSecondary != null) {
+                TextButton(onClick = onSecondary) { Text(secondaryLabel) }
+            }
         }
         if (!done) {
             TextButton(onClick = onAction, enabled = actionEnabled) { Text(actionLabel) }

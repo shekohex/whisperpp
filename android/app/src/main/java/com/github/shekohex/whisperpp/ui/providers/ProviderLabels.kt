@@ -22,6 +22,7 @@ internal fun ProviderType.labelRes(): Int = when (this) {
     ProviderType.ASSEMBLYAI -> R.string.provider_type_assemblyai
     ProviderType.XAI -> R.string.provider_type_xai
     ProviderType.CARTESIA -> R.string.provider_type_cartesia
+    ProviderType.ON_DEVICE -> R.string.on_device_provider_name
 }
 
 @StringRes

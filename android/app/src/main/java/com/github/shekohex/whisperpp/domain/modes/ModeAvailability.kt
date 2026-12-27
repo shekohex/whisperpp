@@ -20,5 +20,11 @@ sealed interface ModeAvailability {
         MISSING_MODEL,
         MISSING_CREDENTIAL,
         MISSING_PROMPT,
+
+        /** No on-device engine for this phone's processor. */
+        ON_DEVICE_UNSUPPORTED,
+
+        /** Nothing, or not this mode's language, is downloaded for on-device recognition. */
+        ON_DEVICE_NOT_DOWNLOADED,
     }
 }

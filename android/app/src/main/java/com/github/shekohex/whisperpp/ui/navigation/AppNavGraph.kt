@@ -24,6 +24,7 @@ import com.github.shekohex.whisperpp.ui.modes.ModeEditScreen
 import com.github.shekohex.whisperpp.ui.modes.ModesScreen
 import com.github.shekohex.whisperpp.ui.more.MoreScreen
 import com.github.shekohex.whisperpp.ui.onboarding.OnboardingScreen
+import com.github.shekohex.whisperpp.ui.ondevice.OnDeviceScreen
 import com.github.shekohex.whisperpp.ui.privacy.PrivacySafetyScreen
 import com.github.shekohex.whisperpp.ui.providers.ProviderEditScreen
 import com.github.shekohex.whisperpp.ui.providers.ProviderListScreen
@@ -61,6 +62,7 @@ internal fun NavGraphBuilder.appGraph(
         ProviderEditScreen(providerId = route.id, cloneFromId = route.cloneFromId, onBack = onBack, onNavigate = onNavigate)
     }
 
+    composable<Destination.OnDevice> { OnDeviceScreen(onBack = onBack, onNavigate = onNavigate) }
     composable<Destination.DictationSettings> { DictationSettingsScreen(onBack = onBack) }
     composable<Destination.AudioSettings> { AudioSettingsScreen(onBack = onBack) }
 

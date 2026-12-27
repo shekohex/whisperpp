@@ -94,7 +94,7 @@ class PromptLibrarySeedTest {
         assertEquals(listOf(PromptLibrary.VIBE_CODING_ID), profiles.map { it.id })
         val modes = ModesRepository(store).modes.first()
         assertEquals(
-            listOf(ModeSeeds.DICTATION_ID, ModeSeeds.VIBE_CODING_ID),
+            listOf(ModeSeeds.DICTATION_ID, ModeSeeds.VIBE_CODING_ID, ModeSeeds.ON_DEVICE_ID),
             modes.map { it.id },
         )
         assertEquals(PromptLibrary.VIBE_CODING_ID, modes.single { it.id == ModeSeeds.VIBE_CODING_ID }.promptId)

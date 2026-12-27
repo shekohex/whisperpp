@@ -49,6 +49,15 @@ object PrivacyDisclosureFormatter {
         selectedModelId: String,
         useContext: Boolean,
     ): ModeDisclosure {
+        if (provider?.type == ProviderType.ON_DEVICE) {
+            return ModeDisclosure(
+                mode = Mode.DICTATION_AUDIO,
+                title = R.string.privacy_disclosure_dictation_title,
+                dataSent = R.string.privacy_disclosure_on_device_data,
+                endpoints = emptyList(),
+                contextLine = R.string.privacy_disclosure_on_device_context,
+            )
+        }
         val endpoint = resolveEndpoint(provider, selectedModelId, Mode.DICTATION_AUDIO)
         return ModeDisclosure(
             mode = Mode.DICTATION_AUDIO,

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- On-device transcription: the provider, its screen and its errors -->
+    <string name="on_device_provider_name">على هذا الهاتف</string>
+    <string name="on_device_title">النسخ على الجهاز</string>
+    <string name="on_device_summary">أملِ دون خدمة سحابية، وأدِر اللغات المنزَّلة</string>
+    <string name="on_device_intro_title">تحدّث وشاهد الكتابة</string>
+    <string name="on_device_intro_body">تظهر كلماتك أثناء حديثك. ويبقى النموذج جاهزًا ما دمت تستخدم لوحة المفاتيح.</string>
+    <string name="on_device_private_title">يبقى على هذا الهاتف</string>
+    <string name="on_device_private_body">يُحوَّل الكلام إلى نص هنا ولا يُرفَع أي شيء. ويبقى التحسين متوقفًا ما لم تفعّله لوضع معيّن.</string>
+
+    <string name="on_device_error_unsupported">النسخ على الجهاز غير متاح على معالج هذا الهاتف.</string>
+    <string name="on_device_error_no_model">نزّل لغة لتتمكن من الإملاء على هذا الهاتف.</string>
+    <string name="on_device_error_language_missing">لغة هذا الوضع غير منزَّلة للنسخ على الجهاز.</string>
+    <string name="on_device_error_low_memory">لا توجد ذاكرة حرة كافية للنسخ. أغلق بعض التطبيقات وحاول مرة أخرى.</string>
+    <string name="on_device_error_failed">تعذّر النسخ على الجهاز. حاول مرة أخرى.</string>
+
+    <string name="on_device_mode_section">النسخ باستخدام</string>
+    <string name="on_device_phone">هذا الهاتف</string>
+    <string name="on_device_phone_hint">لا يغادر الصوت الهاتف أبدًا.</string>
+    <string name="on_device_cloud">مزوّد سحابي</string>
+    <string name="on_device_cloud_hint">يُرفَع الصوت إلى المزوّد الذي أعددته.</string>
+    <string name="on_device_mode_override">للوضع «%1$s» إعداد نسخ خاص به، لذا لا يغيّره هذا الاختيار.</string>
+
+    <string name="on_device_languages_section">اللغات</string>
+    <string name="on_device_languages_need_one">نزّل لغة واحدة للبدء.</string>
+    <string name="on_device_language_auto">اكتشاف تلقائي</string>
+    <string name="on_device_language_auto_hint">يختار من بين اللغات المنزَّلة.</string>
+    <string name="on_device_language_selected">محدَّدة</string>
+    <string name="on_device_language_arabic_note">اللهجة المصرية</string>
+    <string name="on_device_language_shared">الملف نفسه المستخدم في %1$s</string>
+    <string name="on_device_language_progress">جارٍ تنزيل %1$s من %2$s</string>
+    <string name="on_device_language_waiting_network">في انتظار الاتصال</string>
+    <string name="on_device_language_waiting_wifi">في انتظار شبكة Wi-Fi</string>
+    <string name="on_device_language_retrying">انقطع الاتصال. ستُعاد المحاولة.</string>
+    <string name="on_device_language_failed_network">تعذّر التنزيل. تحقّق من الاتصال.</string>
+    <string name="on_device_language_failed_damaged">الملف غير مطابق. نزّله مرة أخرى.</string>
+    <string name="on_device_language_failed_space">لا توجد مساحة كافية.</string>
+    <string name="on_device_language_failed_server">رفض خادم التنزيل الطلب.</string>
+    <string name="on_device_language_update_ready">يتوفر تحديث، %1$s</string>
+    <string name="on_device_language_downloaded">منزَّلة</string>
+    <string name="on_device_language_use_mobile">استخدام بيانات الهاتف</string>
+    <string name="on_device_language_cancel">إلغاء التنزيل</string>
+    <string name="on_device_language_update">تحديث</string>
+    <string name="on_device_language_select">اختيار</string>
+    <string name="on_device_language_delete">حذف %1$s</string>
+    <string name="on_device_language_retry">إعادة المحاولة</string>
+    <string name="on_device_language_download">تنزيل</string>
+    <string name="on_device_language_arabic_english">تُكتب الكلمات الإنجليزية الواردة ضمن الكلام العربي بحروف عربية. يمكنك تعديلها قبل الإرسال.</string>
+
+    <string name="on_device_delete">حذف</string>
+    <string name="on_device_delete_all">حذف كل التنزيلات</string>
+    <string name="on_device_delete_all_title">حذف كل التنزيلات؟</string>
+    <string name="on_device_delete_all_body">سيُحرَّر %1$s. يتوقف الإملاء على الجهاز إلى أن تنزّل لغة من جديد.</string>
+    <string name="on_device_delete_title">حذف %1$s؟</string>
+    <string name="on_device_delete_lost">لن تتمكن من الإملاء على هذا الهاتف بهذه اللغات: %1$s.</string>
+    <string name="on_device_delete_stays">تبقى %1$s متاحة من تنزيل آخر.</string>
+    <string name="on_device_delete_frees">سيُحرَّر %1$s.</string>
+
+    <string name="on_device_paragraphs_title">التقسيم إلى فقرات</string>
+    <string name="on_device_paragraphs_hint">للنصوص الأطول من 300 حرف.</string>
+    <string name="on_device_shared_note">يتضمن التنزيل الأول أيضًا %1$s من الملفات المشتركة: كشف الكلام واكتشاف اللغة والفقرات.</string>
+    <string name="on_device_mobile_title">التنزيل عبر بيانات الهاتف؟</string>
+    <string name="on_device_mobile_body">سيُنزَّل %1$s.</string>
+
+    <string name="command_error_on_device">وضع الأوامر يرسل النص إلى نموذج سحابي، لذا فهو متوقف في أوضاع النسخ على الجهاز.</string>
+    <string name="modes_edit_enhancement_on_device_helper">متوقف افتراضيًا عند النسخ على الجهاز.</string>
+    <string name="modes_edit_enhancement_on_device_warning">التحسين مفعّل: يُرسَل النص المنسوخ إلى نموذج سحابي، لذا لا يبقي هذا الوضع كل شيء على الهاتف.</string>
+    <string name="privacy_disclosure_on_device_data">يُنسخ الصوت على هذا الهاتف. لا يُرفَع أي شيء.</string>
+    <string name="privacy_disclosure_on_device_context">لا يُرسَل أي نص أو صوت عند الإملاء.</string>
+    <string name="onboarding_on_device">النسخ على هذا الهاتف</string>
+    <string name="setup_action_on_device">أو استخدم هذا الهاتف</string>
+    <string name="about_licenses_speech">إشعارات محرك الكلام وترخيص GPL-3.0</string>
+    <string name="on_device_unavailable_title">غير متاح على هذا الهاتف</string>
+</resources>

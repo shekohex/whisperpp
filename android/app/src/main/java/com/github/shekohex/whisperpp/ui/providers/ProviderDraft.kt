@@ -104,10 +104,11 @@ data class ProviderDraft(
             ProviderType.ASSEMBLYAI -> "https://streaming.assemblyai.com"
             ProviderType.XAI -> "https://api.x.ai/v1"
             ProviderType.CARTESIA -> "https://api.cartesia.ai"
+            ProviderType.ON_DEVICE -> ""
         }
 
         fun defaultAuthModeFor(type: ProviderType): ProviderAuthMode = when (type) {
-            ProviderType.WHISPER_ASR -> ProviderAuthMode.NO_AUTH
+            ProviderType.WHISPER_ASR, ProviderType.ON_DEVICE -> ProviderAuthMode.NO_AUTH
             else -> ProviderAuthMode.API_KEY
         }
 

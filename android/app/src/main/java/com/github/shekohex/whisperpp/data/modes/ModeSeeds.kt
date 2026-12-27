@@ -1,5 +1,6 @@
 package com.github.shekohex.whisperpp.data.modes
 
+import com.github.shekohex.whisperpp.data.OnDevice
 import com.github.shekohex.whisperpp.data.PromptLibrary
 import com.github.shekohex.whisperpp.domain.modes.Mode
 
@@ -11,6 +12,7 @@ object ModeSeeds {
     const val REWRITE_ID = "builtin-mode-rewrite"
     const val ASSISTANT_ID = "builtin-mode-assistant"
     const val VIBE_CODING_ID = "builtin-mode-vibe-coding"
+    const val ON_DEVICE_ID = "builtin-mode-on-device"
 
     /** Inherits every global setting: with only this mode the app behaves as before modes existed. */
     val DICTATION = Mode(id = DICTATION_ID, name = "Dictation", icon = Mode.Icon.MIC, isDefault = true)
@@ -23,8 +25,18 @@ object ModeSeeds {
         promptId = PromptLibrary.VIBE_CODING_ID,
     )
 
+    /** Recognition on the phone. Enhancement is a cloud model, so it is off here. */
+    val ON_DEVICE = Mode(
+        id = ON_DEVICE_ID,
+        name = "On-device",
+        icon = Mode.Icon.MIC,
+        sttSelection = OnDevice.selection,
+        enhancementEnabled = false,
+    )
+
     val ALL: List<Mode> = listOf(
         DICTATION,
+        ON_DEVICE,
         Mode(
             id = CHAT_ID,
             name = "Chat",

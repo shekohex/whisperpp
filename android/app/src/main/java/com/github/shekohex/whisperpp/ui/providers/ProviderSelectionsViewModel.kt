@@ -24,7 +24,7 @@ class ProviderSelectionsViewModel(container: AppContainer) : PreferencesViewMode
         COMMAND(COMMAND_TEXT_PROVIDER_ID, COMMAND_TEXT_MODEL_ID),
     }
 
-    val providers: StateFlow<List<ServiceProvider>> = container.settingsRepository.providers.stateInScreen(emptyList())
+    val providers: StateFlow<List<ServiceProvider>> = container.dictationProviders.stateInScreen(emptyList())
 
     /** Clears both provider and model; for [Slot.COMMAND] this means "inherit enhancement". */
     fun clear(slot: Slot) = edit {

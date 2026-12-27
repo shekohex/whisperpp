@@ -4,6 +4,7 @@ import androidx.datastore.preferences.core.Preferences
 import com.github.shekohex.whisperpp.data.PreferenceKeys
 import com.github.shekohex.whisperpp.data.ProviderAuthMode
 import com.github.shekohex.whisperpp.data.ProviderSelection
+import com.github.shekohex.whisperpp.data.ProviderType
 import com.github.shekohex.whisperpp.data.ServiceProvider
 import com.github.shekohex.whisperpp.data.validateSelections
 import kotlinx.coroutines.CoroutineDispatcher
@@ -26,6 +27,8 @@ class SetupStatusChecker(
     providers: Flow<List<ServiceProvider>>,
     preferences: Flow<Preferences>,
     private val hasCredential: (providerId: String) -> Boolean,
+    /** Whether a model is downloaded, for a dictation selection that is on-device. */
+    private val isOnDeviceReady: () -> Boolean = { true },
     dispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
     private val refreshes = MutableSharedFlow<Unit>(
@@ -68,6 +71,7 @@ class SetupStatusChecker(
 
     private fun isUsable(providers: List<ServiceProvider>, selection: ProviderSelection): Boolean {
         val provider = providers.firstOrNull { it.id == selection.providerId } ?: return false
+        if (provider.type == ProviderType.ON_DEVICE) return isOnDeviceReady()
         return provider.authMode == ProviderAuthMode.NO_AUTH || hasCredential(provider.id)
     }
 }

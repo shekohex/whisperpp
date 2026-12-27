@@ -28,6 +28,7 @@ object SettingsDeepLinks {
     const val HISTORY = "history"
     const val DICTIONARY = "dictionary"
     const val MORE = "more"
+    const val ON_DEVICE = "on_device"
 
     /** Home, where the setup checklist lives while something is missing. */
     const val SETUP = "setup"
@@ -48,6 +49,7 @@ object SettingsDeepLinks {
             HISTORY -> Target(Destination.History())
             DICTIONARY -> Target(Destination.Dictionary)
             MORE -> Target(Destination.More)
+            ON_DEVICE -> more(Destination.OnDevice)
             BACKEND -> more(Destination.ProviderList)
             PROVIDER_SELECTIONS -> more(Destination.ProviderSelections)
             PROVIDER_EDIT -> more(

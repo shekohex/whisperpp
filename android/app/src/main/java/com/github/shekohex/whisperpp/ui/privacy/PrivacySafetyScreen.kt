@@ -412,6 +412,7 @@ private fun defaultPrivacySafetyViewModel(): PrivacySafetyViewModel {
         PrivacySafetyViewModel(
             dataStore = container.settingsDataStore,
             settingsRepository = container.settingsRepository,
+            dictationProviders = container.dictationProviders,
             sendPolicyRepository = container.sendPolicyRepository,
             loadApps = { loadLauncherApps(appContext) },
         )

@@ -33,6 +33,8 @@ import java.io.File
  */
 class ProviderFactory(
     private val client: OkHttpClient,
+    /** Builds the [ProviderType.ON_DEVICE] provider; null where there is no engine to give it. */
+    private val onDevice: ((ServiceProvider, ModelConfig) -> TranscriptionProvider)? = null,
     private val apiKeyFor: (providerId: String) -> String?,
 ) {
     fun credentials(provider: ServiceProvider): Credentials {
@@ -58,6 +60,8 @@ class ProviderFactory(
             ProviderType.ASSEMBLYAI -> streamingOnly(provider, model, credentials, ::AssemblyAiDialect)
             ProviderType.XAI -> streamingOnly(provider, model, credentials, ::XaiDialect)
             ProviderType.CARTESIA -> streamingOnly(provider, model, credentials, ::CartesiaDialect)
+            ProviderType.ON_DEVICE -> onDevice?.let { Result.success(it(provider, model)) }
+                ?: unsupported(Problem.UNSUPPORTED_PROVIDER_TYPE)
         }
     }
 
@@ -83,7 +87,7 @@ class ProviderFactory(
             // Speech providers have no chat endpoint here.
             ProviderType.WHISPER_ASR, ProviderType.DEEPGRAM, ProviderType.ELEVENLABS, ProviderType.MISTRAL,
             ProviderType.SONIOX, ProviderType.SPEECHMATICS, ProviderType.ASSEMBLYAI, ProviderType.XAI,
-            ProviderType.CARTESIA -> unsupported(Problem.UNSUPPORTED_PROVIDER_TYPE)
+            ProviderType.CARTESIA, ProviderType.ON_DEVICE -> unsupported(Problem.UNSUPPORTED_PROVIDER_TYPE)
         }
     }
 
@@ -107,7 +111,8 @@ class ProviderFactory(
             ProviderType.GEMINI -> GeminiDiscovery(client, provider, credentials)
             // No listing endpoint worth using: models are entered by hand.
             ProviderType.DEEPGRAM, ProviderType.ELEVENLABS, ProviderType.MISTRAL, ProviderType.SONIOX,
-            ProviderType.SPEECHMATICS, ProviderType.ASSEMBLYAI, ProviderType.XAI, ProviderType.CARTESIA -> null
+            ProviderType.SPEECHMATICS, ProviderType.ASSEMBLYAI, ProviderType.XAI, ProviderType.CARTESIA,
+            ProviderType.ON_DEVICE -> null
         }
     }
 

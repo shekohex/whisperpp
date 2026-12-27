@@ -158,7 +158,7 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
                         thinkingBudget = (provider.thinkingBudget as? Number)?.toInt() ?: 4096,
                         thinkingLevel = (provider.thinkingLevel as? String) ?: "medium"
                     )
-                } ?: emptyList()
+                }?.filterNot { it.type == ProviderType.ON_DEVICE || it.id == OnDevice.PROVIDER_ID } ?: emptyList()
             } catch (e: Exception) {
                 // Log error or handle migration failure
                 emptyList()
@@ -403,6 +403,10 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
                 seedVibeCoding(prefs)
                 prefs[PreferenceKeys.VIBE_CODING_SEEDED] = true
             }
+            if (prefs[PreferenceKeys.ON_DEVICE_MODE_SEEDED] != true) {
+                seedOnDeviceMode(prefs)
+                prefs[PreferenceKeys.ON_DEVICE_MODE_SEEDED] = true
+            }
         }
     }
 
@@ -420,6 +424,14 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         val modes = storedModes(prefs, gson) ?: return
         if (modes.none { it.id == ModeSeeds.VIBE_CODING_ID }) {
             writeModes(prefs, ModeRules.normalize(modes + ModeSeeds.VIBE_CODING), gson)
+        }
+    }
+
+    /** Appends the On-device mode to already stored modes; otherwise [ModeSeeds.ALL] brings it in. */
+    private fun seedOnDeviceMode(prefs: MutablePreferences) {
+        val modes = storedModes(prefs, gson) ?: return
+        if (modes.none { it.id == ModeSeeds.ON_DEVICE_ID }) {
+            writeModes(prefs, ModeRules.normalize(modes + ModeSeeds.ON_DEVICE), gson)
         }
     }
 

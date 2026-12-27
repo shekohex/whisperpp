@@ -12,6 +12,7 @@ import com.github.shekohex.whisperpp.data.SettingsRepository
 import com.github.shekohex.whisperpp.privacy.SendPolicyRepository
 import com.github.shekohex.whisperpp.ui.settings.common.LauncherApp
 import com.github.shekohex.whisperpp.ui.settings.common.PreferencesViewModel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,10 +24,11 @@ class PrivacySafetyViewModel(
     settingsRepository: SettingsRepository,
     private val sendPolicyRepository: SendPolicyRepository,
     loadApps: suspend () -> List<LauncherApp>,
+    dictationProviders: Flow<List<ServiceProvider>> = settingsRepository.providers,
 ) : PreferencesViewModel(dataStore) {
 
     val rules: StateFlow<Map<String, Boolean>> = sendPolicyRepository.getAllRulesFlow().stateInScreen(emptyMap())
-    val providers: StateFlow<List<ServiceProvider>> = settingsRepository.providers.stateInScreen(emptyList())
+    val providers: StateFlow<List<ServiceProvider>> = dictationProviders.stateInScreen(emptyList())
 
     private val _launcherApps = MutableStateFlow<List<LauncherApp>>(emptyList())
     val launcherApps: StateFlow<List<LauncherApp>> = _launcherApps.asStateFlow()

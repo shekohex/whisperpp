@@ -100,6 +100,7 @@ private fun ModeEditForm(state: ModeEditViewModel.UiState, viewModel: ModeEditVi
             profiles = state.profiles,
             errors = errors,
             onUpdate = viewModel::update,
+            onDevice = state.onDevice,
         )
         ModeBehaviourSection(draft = state.draft, onUpdate = viewModel::update)
         ModeAppsSection(state = state, onToggle = viewModel::toggleApp)

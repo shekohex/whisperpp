@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import com.github.shekohex.whisperpp.R
 import com.github.shekohex.whisperpp.core.audio.AudioRecorder
+import com.github.shekohex.whisperpp.data.OnDevice
 import com.github.shekohex.whisperpp.domain.dictation.SessionEvent
 import com.github.shekohex.whisperpp.ui.keyboard.EnhancementNoticeStyle
 
@@ -80,7 +81,8 @@ class SessionEventHandler(private val deps: Deps) {
             )
             is SessionEvent.Completed -> {
                 deps.analytics.onCompleted(event)
-                deps.autoLearn.onCompleted(event)
+                // Auto-Learn reviews with a cloud model; what was dictated on the phone stays on it.
+                if (event.stats.providerId != OnDevice.PROVIDER_ID) deps.autoLearn.onCompleted(event)
                 deps.completion.onCompleted(event)
             }
             is SessionEvent.Discarded -> deps.analytics.onDiscarded(event)

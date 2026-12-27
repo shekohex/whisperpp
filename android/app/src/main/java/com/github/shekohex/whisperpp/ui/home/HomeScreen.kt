@@ -99,7 +99,7 @@ fun HomeScreen(
             snapshot = analytics ?: AnalyticsSnapshot(),
             issues = issues,
             setupStatus = setupStatus,
-            hasProviders = current.providers.isNotEmpty(),
+            hasProviders = current.hasCloudProviders,
             recent = recent,
             needsAttention = needsAttention,
             onNavigate = onNavigate,

@@ -71,6 +71,7 @@ class ImeController(
         }
         scope.launch(Dispatchers.IO) { c.recordingFiles.deleteStale() }
         context.appContainer.pruneHistoryIfDue()
+        c.onDeviceWarmup.start()
 
         scope.launch {
             // The retry runs from onStartInputView once the host app regains focus.
@@ -112,6 +113,7 @@ class ImeController(
         c.autoLearnObserver.onFocusChanged(c.currentFocusKey())
         c.undo.showQuickActionIfAvailable()
         onExternalSendBlockMayHaveChanged(info)
+        c.onDeviceWarmup.onKeyboardShown(info?.packageName)
         c.micPermissionGate.onInputViewStarted()
     }
 

@@ -13,6 +13,7 @@ import com.github.shekohex.whisperpp.data.PreferenceKeys.ACTIVE_TEXT_PROVIDER_ID
 import com.github.shekohex.whisperpp.data.PreferenceKeys.COMMAND_TEXT_MODEL_ID
 import com.github.shekohex.whisperpp.data.PreferenceKeys.COMMAND_TEXT_PROVIDER_ID
 import com.github.shekohex.whisperpp.data.PreferenceKeys.MIC_PERMISSION_REQUESTED
+import com.github.shekohex.whisperpp.data.ProviderType
 import com.github.shekohex.whisperpp.data.SelectionValidationResult
 import com.github.shekohex.whisperpp.data.ServiceProvider
 import com.github.shekohex.whisperpp.data.SettingsRepository
@@ -38,6 +39,7 @@ class HomeViewModel(
     analyticsRepository: AnalyticsRepository,
     backupStatusStore: BackupStatusStore,
     private val setupStatusChecker: SetupStatusChecker,
+    providers: Flow<List<ServiceProvider>> = settingsRepository.providers,
     recentTranscripts: Flow<List<TranscriptHistoryEntry>> = flowOf(emptyList()),
     needsAttention: Flow<Int> = flowOf(0),
 ) : PreferencesViewModel(dataStore) {
@@ -48,6 +50,7 @@ class HomeViewModel(
         analyticsRepository = container.analyticsRepository,
         backupStatusStore = container.backupStatusStore,
         setupStatusChecker = container.setupStatusChecker,
+        providers = container.dictationProviders,
         recentTranscripts = container.transcriptHistoryRepository.observeRecent(RECENT_TRANSCRIPTS_LIMIT),
         needsAttention = container.transcriptHistoryRepository.needsAttentionCount,
     )
@@ -56,10 +59,13 @@ class HomeViewModel(
         val prefs: Preferences,
         val providers: List<ServiceProvider>,
         val validation: SelectionValidationResult,
-    )
+    ) {
+        /** [providers] always holds on-device transcription, which is not an account the user added. */
+        val hasCloudProviders: Boolean get() = providers.any { it.type != ProviderType.ON_DEVICE }
+    }
 
     /** `null` until DataStore has emitted once. */
-    internal val summary: StateFlow<Summary?> = combine(dataStore.data, settingsRepository.providers) { prefs, providers ->
+    internal val summary: StateFlow<Summary?> = combine(dataStore.data, providers) { prefs, providers ->
         Summary(prefs = prefs, providers = providers, validation = validate(prefs, providers))
     }.onEach { summary ->
         val keys = summary.validation.keysToClear

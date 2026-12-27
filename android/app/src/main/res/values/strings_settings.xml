@@ -150,7 +150,7 @@
     <string name="privacy_reset_disclosures">Reset first-use disclosures</string>
     <string name="privacy_reset_disclosures_summary">Changes apply immediately. Reset shows each first-use disclosure again the next time that feature runs.</string>
     <string name="privacy_send_policy_group">Per-app send policy</string>
-    <string name="privacy_send_policy_hint">Sending to cloud providers is allowed by default. Turn it off for an app to block it.</string>
+    <string name="privacy_send_policy_hint">Sending to cloud providers is allowed by default. Turn it off for an app to block dictation there, on-device dictation included.</string>
     <string name="privacy_search_apps">Search installed apps</string>
     <string name="privacy_no_matching_apps">No matching apps</string>
     <string name="privacy_allow_external_sending">Allow sending</string>

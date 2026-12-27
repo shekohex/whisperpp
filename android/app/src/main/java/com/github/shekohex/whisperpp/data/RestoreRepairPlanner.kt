@@ -34,7 +34,9 @@ internal class RestoreRepairPlanner(
         val repairEntries = mutableListOf<RestoreRepairEntry>()
 
         val prefsAfterApply = dataStore.data.first()
-        val providersAfterApply = codec.parseProviders(prefsAfterApply[PreferenceKeys.PROVIDERS_JSON])
+        // The built-in on-device provider is never in a backup but a restored selection may name it.
+        val providersAfterApply = codec.parseProviders(prefsAfterApply[PreferenceKeys.PROVIDERS_JSON]) +
+            OnDevice.provider("On-device")
         val selectionValidation = validateSelections(
             providers = providersAfterApply,
             sttProviderId = prefsAfterApply.stringValue(PreferenceKeys.ACTIVE_STT_PROVIDER_ID),

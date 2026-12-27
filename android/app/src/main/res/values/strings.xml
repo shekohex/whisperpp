@@ -294,8 +294,8 @@
     <string name="history_detail_no_text_body">There is no transcript yet. Retry to transcribe the saved recording.</string>
     <string name="history_retry">Retry transcription</string>
     <string name="history_retranscribe">Re-transcribe recording</string>
-    <string name="history_retranscribe_confirm_message">Send this recording to the mode’s current speech-to-text provider again? A successful transcription replaces the current raw and enhanced text.</string>
-    <string name="history_retry_hint">Sends the saved recording to your current speech-to-text provider.</string>
+    <string name="history_retranscribe_confirm_message">Transcribe this recording again with the mode’s current speech-to-text provider? A successful transcription replaces the current raw and enhanced text.</string>
+    <string name="history_retry_hint">Transcribes the saved recording with your current speech-to-text provider.</string>
     <string name="history_retry_running">Transcribing…</string>
     <string name="history_retry_done">Transcription saved</string>
     <string name="history_retry_failed">Retry failed: %1$s</string>
@@ -571,7 +571,7 @@
     <string name="onboarding_page_indicator">Step %1$d of %2$d</string>
     <string name="onboarding_welcome_title">Welcome to Whisper++</string>
     <string name="onboarding_welcome_body">A voice keyboard for every app: hold the mic button, speak, and your words are typed for you.</string>
-    <string name="onboarding_welcome_cloud">Transcription runs in the cloud. Audio is sent only to the provider you choose, with your own API key.</string>
+    <string name="onboarding_welcome_cloud">Transcribe on this phone, where nothing is uploaded, or in the cloud, where audio is sent only to the provider you choose, with your own API key.</string>
     <string name="onboarding_enable_title">Enable the keyboard</string>
     <string name="onboarding_enable_body">Turn on Whisper++ in the system keyboard list so other apps can use it.</string>
     <string name="onboarding_enable_action">Open keyboard settings</string>
@@ -584,8 +584,8 @@
     <string name="onboarding_mic_action">Allow microphone</string>
     <string name="onboarding_mic_open_settings">Open app settings</string>
     <string name="onboarding_mic_denied">Microphone access was denied. Turn it on in app settings.</string>
-    <string name="onboarding_provider_title">Connect a provider</string>
-    <string name="onboarding_provider_body">Add an API key for OpenAI, Groq, Gemini or a compatible endpoint, then pick a dictation model.</string>
+    <string name="onboarding_provider_title">Choose how to transcribe</string>
+    <string name="onboarding_provider_body">Transcribe on this phone with no account, or add an API key for OpenAI, Groq, Gemini or a compatible endpoint and pick a dictation model.</string>
     <string name="onboarding_provider_add">Add a provider</string>
     <string name="onboarding_provider_choose">Choose a dictation model</string>
 
