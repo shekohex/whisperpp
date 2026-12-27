@@ -1,0 +1,26 @@
+# The two speech libraries as one static library (one copy of core / alloc / std), as Telegram for Android's
+# TMessagesProj/jni/rust-bundle does it. build.sh puts the pinned sources next to this crate.
+[package]
+name = "whisperppspeech"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+publish = false
+
+[workspace]
+
+[lib]
+crate-type = ["staticlib"]
+path = "src/lib.rs"
+
+[dependencies]
+tinyasr = { path = "../tinyasr", default-features = false, features = ["std", "c-api"] }
+tinylid = { path = "../tinylid", default-features = false, features = ["std", "c-api"] }
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+lto = "fat"
+panic = "abort"
+debug = false
+incremental = false
